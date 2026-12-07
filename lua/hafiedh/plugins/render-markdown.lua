@@ -13,10 +13,10 @@ return {
   },
   keys = {
     {
-      "<leader>mp",
+      "<leader>mt",
       "<cmd>RenderMarkdown buf_toggle<cr>",
       ft = "markdown",
-      desc = "Toggle Markdown Preview (raw/rendered)",
+      desc = "Toggle in-buffer Markdown rendering (conceal)",
     },
   },
 }

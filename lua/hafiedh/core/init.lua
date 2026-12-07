@@ -1,3 +1,5 @@
+require("hafiedh.core.env")
 require("hafiedh.core.options")
 require("hafiedh.core.keymaps")
 require("hafiedh.core.commands")
+require("hafiedh.core.jsonfield")

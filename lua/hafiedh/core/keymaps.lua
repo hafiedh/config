@@ -45,7 +45,22 @@ keymap.set("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move selected lines up" }) --
 
 
 
+-- copy message history (":messages") to the system clipboard
+vim.keymap.set("n", "<leader>mc", function()
+  local ok, messages = pcall(vim.fn.execute, "messages")
+  if not ok or messages:gsub("%s", "") == "" then
+    vim.notify("Message history is empty", vim.log.levels.WARN)
+    return
+  end
+  if not pcall(vim.fn.setreg, "+", messages) then
+    vim.notify("Clipboard provider is unavailable", vim.log.levels.ERROR)
+    return
+  end
+  vim.notify("Copied message history to clipboard")
+end, { desc = "Copy message history to clipboard" })
+
 vim.keymap.set("n", "<leader>jj", ":%!sh -c 'jsonrepair | jq .'<CR>")
+keymap.set({ "n", "x" }, "<leader>jf", ":JsonField<CR>", { desc = "Extract JSON field(s) (expand JSON strings)" })
 vim.keymap.set("n", "<leader>u", function()
   for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
     local buf = vim.api.nvim_win_get_buf(win)
