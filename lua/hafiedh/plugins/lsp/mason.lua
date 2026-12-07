@@ -58,6 +58,7 @@ return {
 
         -- go tools
         "gci", -- ✅ import formatter
+        "goimports", -- conform runs it on save (adds/removes imports)
         "gofumpt",
         "golines",
         "gomodifytags",

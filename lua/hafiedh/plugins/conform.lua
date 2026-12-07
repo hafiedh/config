@@ -23,8 +23,8 @@ return {
         html = { "prettierd", "prettier", stop_after_first = true },
         markdown = { "prettierd", "prettier", stop_after_first = true },
 
-        -- Go
-        go = { "gci", "gofumpt", "golines" },
+        -- Go: goimports replaces the async LSP organizeImports action (it races BufWritePre)
+        go = { "goimports", "gci", "gofumpt", "golines" },
 
         -- Others
         yaml = { "yamlfix" },
@@ -36,6 +36,8 @@ return {
       -- Dynamic gci config
       ----------------------------------------------------------------------
       formatters = {
+        -- goimports needs headroom on cold starts / large modules (default is 1000ms)
+        goimports = { timeout_ms = 5000 },
         gci = {
           args = function(ctx)
             local gomod = vim.fs.find("go.mod", {
@@ -49,21 +51,26 @@ return {
               for line in io.lines(gomod) do
                 local m = line:match("^module%s+(.+)")
                 if m then
-                  module_name = m
+                  module_name = vim.trim(m)
                   break
                 end
               end
             end
 
-            module_name = module_name or ""
-
-            return {
+            local args = {
               "write",
               "--skip-generated",
               "-s", "standard",
               "-s", "default",
-              "-s", "prefix(" .. module_name .. ")",
+              "$FILENAME", -- stdin = false, so gci needs an explicit path
             }
+
+            -- prefix() with an empty module name breaks gci, so only add it when known
+            if module_name and module_name ~= "" then
+              vim.list_extend(args, { "-s", "prefix(" .. module_name .. ")" })
+            end
+
+            return args
           end,
         },
       },
@@ -78,10 +85,7 @@ return {
         local ft = vim.bo[args.buf].filetype
 
         if ft == "go" then
-          vim.lsp.buf.code_action({
-            context = { only = { "source.organizeImports" } },
-            apply = true,
-          })
+          -- imports are handled by goimports inside the conform chain (see formatters_by_ft)
           conform.format({ async = false, bufnr = args.buf })
         else
           -- ts_ls: add missing imports, then sort/prune them
